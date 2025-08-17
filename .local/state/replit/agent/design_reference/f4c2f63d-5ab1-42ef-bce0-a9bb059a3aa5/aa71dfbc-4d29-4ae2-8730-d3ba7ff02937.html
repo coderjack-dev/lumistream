@@ -1,0 +1,739 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ProjectorPro - Professional Video Projection</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'deep-purple': '#6366F1',
+                    'electric-blue': '#3B82F6',
+                    'dark-charcoal': '#0F0F23',
+                    'midnight-blue': '#1E1B4B',
+                    'bright-cyan': '#06B6D4',
+                    'lime-green': '#84CC16'
+                },
+                fontFamily: {
+                    'inter': ['Inter', 'sans-serif']
+                },
+                animation: {
+                    'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    'fade-in': 'fadeIn 0.8s ease-in-out',
+                    'slide-up': 'slideUp 0.6s ease-out',
+                    'bounce-gentle': 'bounceGentle 2s ease-in-out infinite'
+                },
+                keyframes: {
+                    fadeIn: {
+                        '0%': { opacity: '0' },
+                        '100%': { opacity: '1' }
+                    },
+                    slideUp: {
+                        '0%': { transform: 'translateY(20px)', opacity: '0' },
+                        '100%': { transform: 'translateY(0)', opacity: '1' }
+                    },
+                    bounceGentle: {
+                        '0%, 100%': { transform: 'translateY(0)' },
+                        '50%': { transform: 'translateY(-10px)' }
+                    }
+                }
+            }
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gradient-to-br from-dark-charcoal via-midnight-blue to-indigo-900 font-inter text-white min-h-screen">
+
+    <!-- @COMPONENT: SplashScreen -->
+    <div id="splash-screen" class="fixed inset-0 z-50 flex flex-col items-center justify-center bg-gradient-to-br from-deep-purple via-electric-blue to-bright-cyan animate-fade-in">
+        <div class="text-center animate-bounce-gentle">
+            <!-- Custom app logo with geometric design -->
+            <div class="w-24 h-24 mx-auto mb-6 bg-white rounded-2xl shadow-2xl flex items-center justify-center">
+                <div class="relative">
+                    <div class="w-12 h-8 bg-gradient-to-r from-deep-purple to-electric-blue rounded-md"></div>
+                    <div class="absolute -top-1 -right-1 w-4 h-4 bg-lime-green rounded-full animate-pulse"></div>
+                </div>
+            </div>
+            <h1 class="text-4xl font-bold mb-2 text-white">ProjectorPro</h1>
+            <p class="text-lg text-blue-100 mb-8">Professional Video Projection</p>
+            <div class="animate-pulse">
+                <div class="w-8 h-8 border-4 border-white border-t-transparent rounded-full animate-spin mx-auto"></div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: SplashScreen -->
+
+    <!-- @COMPONENT: LoginScreen -->
+    <div id="login-screen" class="hidden fixed inset-0 z-40 px-6 py-8">
+        <div class="max-w-md mx-auto">
+            <!-- App Header -->
+            <div class="text-center mb-12 animate-slide-up">
+                <div class="w-16 h-16 mx-auto mb-4 bg-white rounded-xl shadow-lg flex items-center justify-center">
+                    <div class="relative">
+                        <div class="w-8 h-6 bg-gradient-to-r from-deep-purple to-electric-blue rounded-md"></div>
+                        <div class="absolute -top-1 -right-1 w-3 h-3 bg-lime-green rounded-full"></div>
+                    </div>
+                </div>
+                <h2 class="text-2xl font-bold text-white mb-2">Welcome Back</h2>
+                <p class="text-gray-300">Sign in to continue projecting</p>
+            </div>
+
+            <!-- Login Form -->
+            <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20 animate-slide-up">
+                <form data-event="submit:handleLogin" data-implementation="Should validate credentials and establish session">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-200 mb-2">Username</label>
+                            <input type="text" data-bind="credentials.username" placeholder="Enter your username" 
+                                   class="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-bright-cyan focus:ring-2 focus:ring-bright-cyan/50 transition-all" data-mock="true">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-200 mb-2">Password</label>
+                            <input type="password" data-bind="credentials.password" placeholder="Enter your password" 
+                                   class="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-bright-cyan focus:ring-2 focus:ring-bright-cyan/50 transition-all" data-mock="true">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" 
+                            class="w-full mt-6 py-3 bg-gradient-to-r from-deep-purple to-electric-blue text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
+                        <i class="fas fa-sign-in-alt mr-2"></i>
+                        Sign In
+                    </button>
+                </form>
+
+                <div class="mt-6 text-center">
+                    <button data-event="click:showSignup" class="text-bright-cyan hover:text-cyan-300 transition-colors">
+                        Don't have an account? <span class="font-semibold">Sign Up</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: LoginScreen -->
+
+    <!-- @COMPONENT: SignupScreen -->
+    <div id="signup-screen" class="hidden fixed inset-0 z-40 px-6 py-8">
+        <div class="max-w-md mx-auto">
+            <div class="text-center mb-8 animate-slide-up">
+                <h2 class="text-2xl font-bold text-white mb-2">Create Account</h2>
+                <p class="text-gray-300">Join the projection experience</p>
+            </div>
+
+            <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20 animate-slide-up">
+                <form data-event="submit:handleSignup" data-implementation="Should create new user account with validation">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-200 mb-2">Full Name</label>
+                            <input type="text" data-bind="newUser.fullName" placeholder="Enter your full name" 
+                                   class="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-bright-cyan focus:ring-2 focus:ring-bright-cyan/50 transition-all" data-mock="true">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-200 mb-2">Username</label>
+                            <input type="text" data-bind="newUser.username" placeholder="Choose a username" 
+                                   class="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-bright-cyan focus:ring-2 focus:ring-bright-cyan/50 transition-all" data-mock="true">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-200 mb-2">Password</label>
+                            <input type="password" data-bind="newUser.password" placeholder="Create a secure password" 
+                                   class="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-bright-cyan focus:ring-2 focus:ring-bright-cyan/50 transition-all" data-mock="true">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-200 mb-2">Confirm Password</label>
+                            <input type="password" data-bind="newUser.confirmPassword" placeholder="Confirm your password" 
+                                   class="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-bright-cyan focus:ring-2 focus:ring-bright-cyan/50 transition-all" data-mock="true">
+                        </div>
+                    </div>
+                    
+                    <button type="submit" 
+                            class="w-full mt-6 py-3 bg-gradient-to-r from-lime-green to-bright-cyan text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
+                        <i class="fas fa-user-plus mr-2"></i>
+                        Create Account
+                    </button>
+                </form>
+
+                <div class="mt-6 text-center">
+                    <button data-event="click:showLogin" class="text-bright-cyan hover:text-cyan-300 transition-colors">
+                        Already have an account? <span class="font-semibold">Sign In</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: SignupScreen -->
+
+    <!-- @COMPONENT: MainDashboard -->
+    <div id="main-dashboard" class="hidden min-h-screen px-4 py-6">
+        <!-- Header with Connection Status -->
+        <div class="flex items-center justify-between mb-6 animate-slide-up">
+            <div>
+                <h1 class="text-2xl font-bold text-white">ProjectorPro</h1>
+                <p class="text-gray-300" data-bind="user.name" data-mock="true">Welcome, User</p>
+            </div>
+            
+            <!-- @STATE: isConnected:boolean = false -->
+            <div class="flex items-center space-x-3">
+                <div id="connection-status" class="flex items-center space-x-2 px-3 py-2 rounded-full bg-red-500/20 border border-red-500/30">
+                    <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                    <span class="text-xs font-medium text-red-300" data-bind="connectionStatus">Disconnected</span>
+                </div>
+                <button data-event="click:showUserMenu" class="w-10 h-10 bg-gradient-to-r from-deep-purple to-electric-blue rounded-full flex items-center justify-center">
+                    <i class="fas fa-user text-white"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- WebSocket Configuration Card -->
+        <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20 mb-6 animate-slide-up">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
+                <i class="fas fa-network-wired mr-3 text-bright-cyan"></i>
+                Server Connection
+            </h3>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-2">WebSocket URL</label>
+                    <input type="url" data-bind="websocketUrl" placeholder="ws://localhost:8080" 
+                           class="w-full px-4 py-3 bg-white/5 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-bright-cyan focus:ring-2 focus:ring-bright-cyan/50 transition-all" data-mock="true">
+                </div>
+                
+                <div class="flex space-x-3">
+                    <button data-event="click:connectWebSocket" data-implementation="Should establish WebSocket connection" 
+                            class="flex-1 py-3 bg-gradient-to-r from-lime-green to-bright-cyan text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
+                        <i class="fas fa-plug mr-2"></i>
+                        Connect
+                    </button>
+                    <button data-event="click:disconnectWebSocket" data-implementation="Should close WebSocket connection" 
+                            class="flex-1 py-3 bg-gradient-to-r from-red-500 to-red-600 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
+                        <i class="fas fa-unlink mr-2"></i>
+                        Disconnect
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Video Controls Card -->
+        <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20 mb-6 animate-slide-up">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
+                <i class="fas fa-video mr-3 text-electric-blue"></i>
+                Video Source
+            </h3>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium text-gray-200 mb-2">Video File or URL</label>
+                    <div class="flex space-x-3">
+                        <input type="text" data-bind="videoSource" placeholder="Enter video URL or select file" 
+                               class="flex-1 px-4 py-3 bg-white/5 border border-white/20 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:border-bright-cyan focus:ring-2 focus:ring-bright-cyan/50 transition-all" data-mock="true">
+                        <button data-event="click:selectLocalFile" data-implementation="Should open file picker for local video files" 
+                                class="px-4 py-3 bg-electric-blue hover:bg-blue-600 text-white rounded-xl transition-colors">
+                            <i class="fas fa-folder-open"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <button data-event="click:loadVideo" data-implementation="Should load and prepare video for projection" 
+                        class="w-full py-3 bg-gradient-to-r from-deep-purple to-electric-blue text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
+                    <i class="fas fa-upload mr-2"></i>
+                    Load Video
+                </button>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="grid grid-cols-2 gap-4 mb-6 animate-slide-up">
+            <button data-event="click:showVideoPlayer" data-implementation="Should open fullscreen video player" 
+                    class="p-6 bg-gradient-to-br from-deep-purple to-electric-blue rounded-2xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 text-center">
+                <i class="fas fa-play text-3xl mb-2"></i>
+                <p class="font-semibold">Start Projection</p>
+            </button>
+            
+            <button data-event="click:showOverlaySettings" data-implementation="Should open overlay configuration panel" 
+                    class="p-6 bg-gradient-to-br from-lime-green to-bright-cyan rounded-2xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 text-center">
+                <i class="fas fa-layer-group text-3xl mb-2"></i>
+                <p class="font-semibold">Light Overlay</p>
+            </button>
+        </div>
+
+        <!-- Recent Commands -->
+        <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20 animate-slide-up">
+            <h3 class="text-lg font-semibold text-white mb-4 flex items-center">
+                <i class="fas fa-terminal mr-3 text-lime-green"></i>
+                Recent Commands
+            </h3>
+            
+            <!-- @MAP: recentCommands.map(command => ( -->
+            <div class="space-y-2" data-bind="recentCommands" data-implementation="Should display list of received WebSocket commands">
+                <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg" data-mock="true">
+                    <span class="text-gray-300">play</span>
+                    <span class="text-xs text-gray-400">2 minutes ago</span>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg" data-mock="true">
+                    <span class="text-gray-300">light_on</span>
+                    <span class="text-xs text-gray-400">5 minutes ago</span>
+                </div>
+                <div class="flex items-center justify-between p-3 bg-white/5 rounded-lg" data-mock="true">
+                    <span class="text-gray-300">pause</span>
+                    <span class="text-xs text-gray-400">8 minutes ago</span>
+                </div>
+            </div>
+            <!-- @END_MAP )) -->
+        </div>
+    </div>
+    <!-- @END_COMPONENT: MainDashboard -->
+
+    <!-- @COMPONENT: VideoPlayer -->
+    <div id="video-player" class="hidden fixed inset-0 z-50 bg-black">
+        <!-- Video Container -->
+        <div class="relative w-full h-full">
+            <!-- @FUNCTIONALITY: This video player should support HD/4K playback from local files or network sources -->
+            <video id="main-video" class="w-full h-full object-cover" data-implementation="Should handle video playback with remote control commands">
+                <!-- Video source will be loaded dynamically -->
+            </video>
+            
+            <!-- Light Overlay -->
+            <!-- @STATE: lightOverlay:object = {visible: false, x: 50, y: 50, width: 200, height: 200} -->
+            <div id="light-overlay" class="absolute bg-white/80 rounded-lg border-4 border-yellow-400 shadow-2xl hidden animate-pulse" 
+                 style="top: 20%; left: 20%; width: 200px; height: 200px;" data-bind="lightOverlay" 
+                 data-implementation="Should be controlled by WebSocket light_on/light_off commands">
+            </div>
+            
+            <!-- Video Controls Overlay -->
+            <div id="video-controls" class="absolute bottom-4 left-4 right-4 bg-black/50 backdrop-blur-lg rounded-2xl p-4 transition-opacity">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <button data-event="click:togglePlayPause" data-implementation="Should respond to WebSocket play/pause commands" 
+                                class="w-12 h-12 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fas fa-play text-white"></i>
+                        </button>
+                        <button data-event="click:stopVideo" data-implementation="Should respond to WebSocket stop command" 
+                                class="w-12 h-12 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fas fa-stop text-white"></i>
+                        </button>
+                        <span class="text-white font-mono" data-bind="videoTime" data-mock="true">00:00 / 00:00</span>
+                    </div>
+                    
+                    <div class="flex items-center space-x-3">
+                        <button data-event="click:showOverlayConfig" data-implementation="Should open overlay position/size controls" 
+                                class="px-4 py-2 bg-lime-green/20 hover:bg-lime-green/30 text-lime-green rounded-lg transition-colors">
+                            <i class="fas fa-layer-group mr-2"></i>
+                            Overlay
+                        </button>
+                        <button data-event="click:exitVideoPlayer" 
+                                class="w-12 h-12 bg-red-500/20 hover:bg-red-500/30 rounded-full flex items-center justify-center transition-colors">
+                            <i class="fas fa-times text-red-400"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- Video Progress Bar -->
+                <div class="mt-4">
+                    <div class="w-full h-2 bg-white/20 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-deep-purple to-electric-blue transition-all" 
+                             style="width: 35%" data-bind="videoProgress" data-implementation="Should reflect actual video playback progress"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: VideoPlayer -->
+
+    <!-- @COMPONENT: OverlaySettings -->
+    <div id="overlay-settings" class="hidden fixed inset-0 z-40 px-4 py-8">
+        <div class="max-w-md mx-auto">
+            <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20 animate-slide-up">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-bold text-white">Light Overlay Settings</h3>
+                    <button data-event="click:closeOverlaySettings" 
+                            class="w-8 h-8 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center transition-colors">
+                        <i class="fas fa-times text-white"></i>
+                    </button>
+                </div>
+                
+                <div class="space-y-6">
+                    <!-- Position Controls -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-200 mb-3">Position</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-gray-300 mb-1">X Position (%)</label>
+                                <input type="range" min="0" max="100" value="20" 
+                                       class="w-full h-2 bg-white/20 rounded-lg appearance-none slider" 
+                                       data-bind="overlaySettings.x" data-implementation="Should control overlay horizontal position">
+                                <div class="text-center text-xs text-gray-400 mt-1" data-mock="true">20%</div>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-300 mb-1">Y Position (%)</label>
+                                <input type="range" min="0" max="100" value="20" 
+                                       class="w-full h-2 bg-white/20 rounded-lg appearance-none slider" 
+                                       data-bind="overlaySettings.y" data-implementation="Should control overlay vertical position">
+                                <div class="text-center text-xs text-gray-400 mt-1" data-mock="true">20%</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Size Controls -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-200 mb-3">Size</label>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs text-gray-300 mb-1">Width (px)</label>
+                                <input type="range" min="50" max="500" value="200" 
+                                       class="w-full h-2 bg-white/20 rounded-lg appearance-none slider" 
+                                       data-bind="overlaySettings.width" data-implementation="Should control overlay width">
+                                <div class="text-center text-xs text-gray-400 mt-1" data-mock="true">200px</div>
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-300 mb-1">Height (px)</label>
+                                <input type="range" min="50" max="500" value="200" 
+                                       class="w-full h-2 bg-white/20 rounded-lg appearance-none slider" 
+                                       data-bind="overlaySettings.height" data-implementation="Should control overlay height">
+                                <div class="text-center text-xs text-gray-400 mt-1" data-mock="true">200px</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Preview -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-200 mb-3">Preview</label>
+                        <div class="relative w-full h-32 bg-black/50 rounded-lg border border-white/20 overflow-hidden">
+                            <div class="absolute bg-white/60 border-2 border-yellow-400 rounded" 
+                                 style="top: 20%; left: 20%; width: 40px; height: 40px;" 
+                                 data-bind="overlayPreview" data-implementation="Should reflect current overlay settings in real-time"></div>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex space-x-3">
+                        <button data-event="click:testOverlay" data-implementation="Should temporarily show overlay for testing" 
+                                class="flex-1 py-3 bg-gradient-to-r from-lime-green to-bright-cyan text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
+                            <i class="fas fa-eye mr-2"></i>
+                            Test Overlay
+                        </button>
+                        <button data-event="click:saveOverlaySettings" data-implementation="Should save overlay configuration" 
+                                class="flex-1 py-3 bg-gradient-to-r from-deep-purple to-electric-blue text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
+                            <i class="fas fa-save mr-2"></i>
+                            Save Settings
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: OverlaySettings -->
+
+    <!-- @COMPONENT: TutorialScreen -->
+    <div id="tutorial-screen" class="hidden min-h-screen px-4 py-8">
+        <div class="max-w-2xl mx-auto">
+            <div class="text-center mb-8 animate-slide-up">
+                <h2 class="text-3xl font-bold text-white mb-4">How to Use ProjectorPro</h2>
+                <p class="text-gray-300">Master the art of professional video projection</p>
+            </div>
+            
+            <div class="space-y-6">
+                <!-- @MAP: tutorialSteps.map(step => ( -->
+                <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20 animate-slide-up" data-mock="true">
+                    <div class="flex items-start space-x-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-deep-purple to-electric-blue rounded-full flex items-center justify-center flex-shrink-0">
+                            <span class="text-white font-bold">1</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-white mb-2">Setup WebSocket Connection</h3>
+                            <p class="text-gray-300 leading-relaxed">Configure your WebSocket server URL in the connection panel. This allows remote control of your projector through network commands.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20 animate-slide-up" data-mock="true">
+                    <div class="flex items-start space-x-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-electric-blue to-bright-cyan rounded-full flex items-center justify-center flex-shrink-0">
+                            <span class="text-white font-bold">2</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-white mb-2">Load Your Video</h3>
+                            <p class="text-gray-300 leading-relaxed">Upload local video files or provide network URLs. ProjectorPro supports HD and 4K video playback for crystal-clear projection.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20 animate-slide-up" data-mock="true">
+                    <div class="flex items-start space-x-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-bright-cyan to-lime-green rounded-full flex items-center justify-center flex-shrink-0">
+                            <span class="text-white font-bold">3</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-white mb-2">Configure Light Overlay</h3>
+                            <p class="text-gray-300 leading-relaxed">Customize the light overlay area by adjusting position, width, and height. This feature is perfect for highlighting specific video regions during presentations.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20 animate-slide-up" data-mock="true">
+                    <div class="flex items-start space-x-4">
+                        <div class="w-12 h-12 bg-gradient-to-r from-lime-green to-deep-purple rounded-full flex items-center justify-center flex-shrink-0">
+                            <span class="text-white font-bold">4</span>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-semibold text-white mb-2">Remote Control Commands</h3>
+                            <p class="text-gray-300 leading-relaxed">Control playback remotely using WebSocket commands: "play", "pause", "stop", "light_on", and "light_off". Perfect for synchronized presentations.</p>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+            
+            <div class="mt-8 text-center">
+                <button data-event="click:backToDashboard" 
+                        class="px-8 py-3 bg-gradient-to-r from-deep-purple to-electric-blue text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
+                    <i class="fas fa-arrow-left mr-2"></i>
+                    Back to Dashboard
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: TutorialScreen -->
+
+    <!-- @COMPONENT: EndScreen -->
+    <div id="end-screen" class="hidden min-h-screen flex flex-col items-center justify-center px-4 py-8">
+        <div class="text-center max-w-md mx-auto animate-fade-in">
+            <div class="w-20 h-20 mx-auto mb-8 bg-white rounded-2xl shadow-2xl flex items-center justify-center">
+                <div class="relative">
+                    <div class="w-10 h-8 bg-gradient-to-r from-deep-purple to-electric-blue rounded-md"></div>
+                    <div class="absolute -top-1 -right-1 w-4 h-4 bg-lime-green rounded-full"></div>
+                </div>
+            </div>
+            
+            <h2 class="text-3xl font-bold text-white mb-4">Thank You</h2>
+            <p class="text-gray-300 mb-8 leading-relaxed">
+                Thank you for using ProjectorPro. We hope you enjoyed the professional video projection experience.
+            </p>
+            
+            <div class="space-y-4">
+                <button data-event="click:restartApp" 
+                        class="w-full py-3 bg-gradient-to-r from-deep-purple to-electric-blue text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
+                    <i class="fas fa-redo mr-2"></i>
+                    Start New Session
+                </button>
+                
+                <button data-event="click:showTutorial" 
+                        class="w-full py-3 bg-gradient-to-r from-lime-green to-bright-cyan text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300">
+                    <i class="fas fa-book mr-2"></i>
+                    View Tutorial
+                </button>
+            </div>
+        </div>
+        
+        <!-- Developer Footer - Only appears on end screen -->
+        <footer class="mt-16 text-center">
+            <p class="text-gray-400 text-sm">
+                © 2025 Copyright. Developed by M.Abdullah
+            </p>
+        </footer>
+    </div>
+    <!-- @END_COMPONENT: EndScreen -->
+
+    <!-- Floating Navigation (appears on main screens) -->
+    <div id="floating-nav" class="hidden fixed bottom-6 left-1/2 transform -translate-x-1/2 z-30">
+        <div class="bg-white/10 backdrop-blur-lg rounded-2xl p-2 shadow-xl border border-white/20 flex space-x-2">
+            <button data-event="click:showDashboard" 
+                    class="w-12 h-12 bg-deep-purple/20 hover:bg-deep-purple/30 rounded-xl flex items-center justify-center transition-colors">
+                <i class="fas fa-home text-deep-purple"></i>
+            </button>
+            <button data-event="click:showTutorial" 
+                    class="w-12 h-12 bg-bright-cyan/20 hover:bg-bright-cyan/30 rounded-xl flex items-center justify-center transition-colors">
+                <i class="fas fa-question text-bright-cyan"></i>
+            </button>
+            <button data-event="click:showEndScreen" 
+                    class="w-12 h-12 bg-red-500/20 hover:bg-red-500/30 rounded-xl flex items-center justify-center transition-colors">
+                <i class="fas fa-power-off text-red-400"></i>
+            </button>
+        </div>
+    </div>
+
+    <script>
+    (function() {
+        // TODO: Implement business logic, API calls, and state management
+        
+        // Screen management
+        const screens = {
+            splash: document.getElementById('splash-screen'),
+            login: document.getElementById('login-screen'),
+            signup: document.getElementById('signup-screen'),
+            dashboard: document.getElementById('main-dashboard'),
+            videoPlayer: document.getElementById('video-player'),
+            overlaySettings: document.getElementById('overlay-settings'),
+            tutorial: document.getElementById('tutorial-screen'),
+            endScreen: document.getElementById('end-screen')
+        };
+        
+        const floatingNav = document.getElementById('floating-nav');
+        
+        function showScreen(screenName) {
+            Object.values(screens).forEach(screen => screen.classList.add('hidden'));
+            if (screens[screenName]) {
+                screens[screenName].classList.remove('hidden');
+            }
+            
+            // Show/hide floating navigation
+            const showNavScreens = ['dashboard', 'tutorial'];
+            if (showNavScreens.includes(screenName)) {
+                floatingNav.classList.remove('hidden');
+            } else {
+                floatingNav.classList.add('hidden');
+            }
+        }
+        
+        // Simulate app flow
+        setTimeout(() => {
+            showScreen('login');
+        }, 3000);
+        
+        // Mock event handlers for demonstration
+        document.addEventListener('click', function(e) {
+            const target = e.target.closest('[data-event]');
+            if (!target) return;
+            
+            const eventType = target.getAttribute('data-event');
+            
+            switch(eventType) {
+                case 'submit:handleLogin':
+                case 'submit:handleSignup':
+                    e.preventDefault();
+                    showScreen('dashboard');
+                    break;
+                case 'click:showSignup':
+                    showScreen('signup');
+                    break;
+                case 'click:showLogin':
+                    showScreen('login');
+                    break;
+                case 'click:showVideoPlayer':
+                    showScreen('videoPlayer');
+                    break;
+                case 'click:exitVideoPlayer':
+                    showScreen('dashboard');
+                    break;
+                case 'click:showOverlaySettings':
+                case 'click:showOverlayConfig':
+                    showScreen('overlaySettings');
+                    break;
+                case 'click:closeOverlaySettings':
+                    showScreen('dashboard');
+                    break;
+                case 'click:showDashboard':
+                case 'click:backToDashboard':
+                    showScreen('dashboard');
+                    break;
+                case 'click:showTutorial':
+                    showScreen('tutorial');
+                    break;
+                case 'click:showEndScreen':
+                    showScreen('endScreen');
+                    break;
+                case 'click:restartApp':
+                    showScreen('login');
+                    break;
+                case 'click:connectWebSocket':
+                    // Simulate connection
+                    const statusEl = document.getElementById('connection-status');
+                    statusEl.innerHTML = `
+                        <div class="w-2 h-2 bg-lime-green rounded-full animate-pulse"></div>
+                        <span class="text-xs font-medium text-lime-300">Connected</span>
+                    `;
+                    statusEl.className = 'flex items-center space-x-2 px-3 py-2 rounded-full bg-lime-green/20 border border-lime-green/30';
+                    break;
+                case 'click:disconnectWebSocket':
+                    // Simulate disconnection
+                    const statusEl2 = document.getElementById('connection-status');
+                    statusEl2.innerHTML = `
+                        <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                        <span class="text-xs font-medium text-red-300">Disconnected</span>
+                    `;
+                    statusEl2.className = 'flex items-center space-x-2 px-3 py-2 rounded-full bg-red-500/20 border border-red-500/30';
+                    break;
+                case 'click:togglePlayPause':
+                    const playBtn = target.querySelector('i');
+                    if (playBtn.classList.contains('fa-play')) {
+                        playBtn.className = 'fas fa-pause text-white';
+                    } else {
+                        playBtn.className = 'fas fa-play text-white';
+                    }
+                    break;
+                case 'click:testOverlay':
+                    const overlay = document.getElementById('light-overlay');
+                    overlay.classList.toggle('hidden');
+                    setTimeout(() => overlay.classList.add('hidden'), 3000);
+                    break;
+            }
+        });
+        
+        // Simulate real-time updates
+        setInterval(() => {
+            const timeEl = document.querySelector('[data-bind="videoTime"]');
+            if (timeEl && !timeEl.closest('.hidden')) {
+                const mins = Math.floor(Math.random() * 60);
+                const secs = Math.floor(Math.random() * 60);
+                timeEl.textContent = `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')} / 02:45`;
+            }
+        }, 5000);
+        
+    })();
+    </script>
+
+    <style>
+    /* Custom slider styles */
+    .slider::-webkit-slider-thumb {
+        appearance: none;
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: linear-gradient(45deg, #06B6D4, #84CC16);
+        cursor: pointer;
+        border: 2px solid white;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    
+    .slider::-moz-range-thumb {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: linear-gradient(45deg, #06B6D4, #84CC16);
+        cursor: pointer;
+        border: 2px solid white;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    
+    /* Video controls auto-hide */
+    #video-player:not(:hover) #video-controls {
+        opacity: 0;
+    }
+    
+    #video-player:hover #video-controls {
+        opacity: 1;
+    }
+    
+    /* Smooth transitions for all interactive elements */
+    button, input, select {
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    
+    /* Custom scrollbar for better mobile experience */
+    ::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    ::-webkit-scrollbar-track {
+        background: rgba(255,255,255,0.1);
+        border-radius: 3px;
+    }
+    
+    ::-webkit-scrollbar-thumb {
+        background: linear-gradient(45deg, #6366F1, #3B82F6);
+        border-radius: 3px;
+    }
+    </style>
+</body>
+</html>
