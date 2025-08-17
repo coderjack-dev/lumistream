@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { RotateCcw, BookOpen } from "lucide-react";
 
 interface EndScreenProps {
-  onNavigate: (screen: string) => void;
+  onNavigate: (screen: 'splash' | 'auth' | 'dashboard' | 'video-player' | 'overlay-settings' | 'tutorial' | 'end') => void;
 }
 
 export default function EndScreen({ onNavigate }: EndScreenProps) {

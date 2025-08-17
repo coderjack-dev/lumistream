@@ -8,7 +8,7 @@ import { apiRequest } from "@/lib/queryClient";
 import type { OverlaySettings, InsertOverlaySettings } from "@shared/schema";
 
 interface OverlaySettingsProps {
-  onNavigate: (screen: string) => void;
+  onNavigate: (screen: 'splash' | 'auth' | 'dashboard' | 'video-player' | 'overlay-settings' | 'tutorial' | 'end') => void;
 }
 
 export default function OverlaySettingsPage({ onNavigate }: OverlaySettingsProps) {

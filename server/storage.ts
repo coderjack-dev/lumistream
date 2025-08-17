@@ -44,9 +44,10 @@ export class MemStorage implements IStorage {
     const id = randomUUID();
     const hashedPassword = await bcrypt.hash(insertUser.password, 10);
     const user: User = { 
-      ...insertUser, 
       id, 
+      username: insertUser.username,
       password: hashedPassword,
+      fullName: insertUser.fullName || null,
       createdAt: new Date()
     };
     this.users.set(id, user);
@@ -103,7 +104,10 @@ export class MemStorage implements IStorage {
     const overlaySettings: OverlaySettings = {
       id,
       userId,
-      ...settings,
+      x: settings.x,
+      y: settings.y,
+      width: settings.width,
+      height: settings.height,
       updatedAt: new Date()
     };
     

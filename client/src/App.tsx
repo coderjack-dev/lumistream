@@ -58,7 +58,7 @@ function AppContent() {
     setCurrentScreen('dashboard');
   }
 
-  const showFloatingNav = user && ['dashboard', 'tutorial'].includes(currentScreen);
+  const showFloatingNav = user && ['dashboard', 'tutorial'].includes(currentScreen) || false;
 
   return (
     <>
