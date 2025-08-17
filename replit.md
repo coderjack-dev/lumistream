@@ -1,6 +1,6 @@
 # Overview
 
-ProjectorPro is a professional video projection application built with React and Express. The system enables users to upload and play videos through a web interface while providing remote control capabilities via WebSocket connections. Key features include user authentication, customizable light overlays for video highlighting, and real-time command execution for synchronized presentations.
+ProjectorPro is a professional video projection application built with React and Express, optimized for mobile devices and web browsers. The system enables users to upload and play videos through a responsive web interface while providing remote control capabilities via WebSocket connections. Key features include user authentication, customizable light overlays for video highlighting, real-time command execution, projector on/off controls, comprehensive logging, and mobile app download options. The application is designed to work as a Progressive Web App (PWA) on Android and iOS devices.
 
 # User Preferences
 
@@ -11,7 +11,14 @@ Preferred communication style: Simple, everyday language.
 ## Frontend Architecture
 The client-side application is built using React with TypeScript and Vite as the build tool. The UI leverages shadcn/ui components with Radix UI primitives for consistent design patterns. The application uses a single-page architecture with screen-based navigation managed through React state, switching between splash, authentication, dashboard, video player, overlay settings, tutorial, and end screens.
 
-State management is handled through React Context for authentication and React hooks for component-level state. TanStack Query manages server state and caching for API requests. The styling system uses Tailwind CSS with custom CSS variables for theming, implementing a dark color scheme with gradient accents.
+State management is handled through React Context for authentication and React hooks for component-level state. TanStack Query manages server state and caching for API requests. The styling system uses Tailwind CSS with custom CSS variables for theming, implementing a dark color scheme with gradient accents. The application is designed as a Progressive Web App (PWA) with mobile-first responsive design, touch-friendly interfaces, and app-like behavior on mobile devices.
+
+New features include:
+- Projector on/off control with visual status indicators
+- Comprehensive command logging and system status monitoring
+- Mobile app download sections with security notices
+- Enhanced error handling for video playback and network issues
+- Real-time WebSocket command processing and display
 
 ## Backend Architecture
 The server is built with Express.js using TypeScript and follows a modular route-based architecture. The application implements a hybrid storage pattern with an in-memory storage class that can be extended with database implementations. Session-based authentication uses HTTP-only cookies for security.

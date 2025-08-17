@@ -6,7 +6,8 @@ import {
   Pause, 
   Square, 
   X, 
-  Layers 
+  Layers,
+  Power 
 } from "lucide-react";
 
 interface VideoPlayerProps {
@@ -37,6 +38,9 @@ export default function VideoPlayer({ onNavigate, videoSource }: VideoPlayerProp
     height: 200,
     visible: false
   });
+  const [projectorActive, setProjectorActive] = useState(true);
+  const [videoError, setVideoError] = useState<string | null>(null);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
 
   // Handle WebSocket commands
   useEffect(() => {
@@ -61,6 +65,13 @@ export default function VideoPlayer({ onNavigate, videoSource }: VideoPlayerProp
         case 'light_off':
           setOverlay(prev => ({ ...prev, visible: false }));
           break;
+        case 'projector_on':
+          setProjectorActive(true);
+          setConnectionError(null);
+          break;
+        case 'projector_off':
+          setProjectorActive(false);
+          break;
       }
     }
   }, [lastMessage]);
@@ -75,9 +86,15 @@ export default function VideoPlayer({ onNavigate, videoSource }: VideoPlayerProp
   }, [showControls]);
 
   const handlePlay = () => {
+    if (!projectorActive) {
+      return; // Don't play if projector is off
+    }
     if (videoRef.current) {
-      videoRef.current.play();
+      videoRef.current.play().catch(error => {
+        setVideoError(`Playback failed: ${error.message}`);
+      });
       setIsPlaying(true);
+      setVideoError(null);
     }
   };
 
@@ -114,7 +131,13 @@ export default function VideoPlayer({ onNavigate, videoSource }: VideoPlayerProp
   const handleLoadedMetadata = () => {
     if (videoRef.current) {
       setDuration(videoRef.current.duration);
+      setVideoError(null);
     }
+  };
+
+  const handleVideoError = () => {
+    setVideoError("Failed to load video. Please check the source and try again.");
+    setIsPlaying(false);
   };
 
   const formatTime = (time: number) => {
@@ -132,14 +155,38 @@ export default function VideoPlayer({ onNavigate, videoSource }: VideoPlayerProp
     >
       {/* Video Container */}
       <div className="relative w-full h-full">
+        {/* Projector Off Overlay */}
+        {!projectorActive && (
+          <div className="absolute inset-0 bg-black flex items-center justify-center z-10">
+            <div className="text-center">
+              <div className="w-16 h-16 mx-auto mb-4 bg-red-500/20 rounded-full flex items-center justify-center">
+                <Power className="w-8 h-8 text-red-400" />
+              </div>
+              <h3 className="text-xl font-semibold text-white mb-2">Projector is Off</h3>
+              <p className="text-gray-400">Video is hidden from wall projection</p>
+            </div>
+          </div>
+        )}
+
+        {/* Video Error Overlay */}
+        {videoError && (
+          <div className="absolute inset-0 bg-red-900/50 flex items-center justify-center z-20">
+            <div className="text-center bg-black/70 p-6 rounded-xl">
+              <h3 className="text-lg font-semibold text-red-400 mb-2">Video Error</h3>
+              <p className="text-gray-300">{videoError}</p>
+            </div>
+          </div>
+        )}
+
         <video
           ref={videoRef}
-          className="w-full h-full object-cover"
+          className={`w-full h-full object-cover ${!projectorActive ? 'opacity-20' : 'opacity-100'}`}
           src={videoSource}
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
           onPlay={() => setIsPlaying(true)}
           onPause={() => setIsPlaying(false)}
+          onError={handleVideoError}
         />
         
         {/* Light Overlay */}

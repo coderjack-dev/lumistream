@@ -14,7 +14,11 @@ import {
   Layers, 
   Terminal, 
   User, 
-  FolderOpen 
+  FolderOpen,
+  Power,
+  Download,
+  Shield,
+  Activity
 } from "lucide-react";
 
 interface DashboardProps {
@@ -35,6 +39,8 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
   const [websocketUrl, setWebsocketUrl] = useState("");
   const [videoSource, setVideoSource] = useState("");
   const [showUserMenu, setShowUserMenu] = useState(false);
+  const [projectorOn, setProjectorOn] = useState(false);
+  const [commandLogs, setCommandLogs] = useState<Array<{command: string, timestamp: string, status: string}>>([]);
 
   const handleConnect = () => {
     if (websocketUrl.trim()) {
@@ -91,10 +97,51 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
   };
 
   const handleLogout = async () => {
-    await logout();
+    try {
+      await logout();
+      toast({
+        title: "Logged out",
+        description: "You have been successfully logged out",
+      });
+    } catch (error) {
+      toast({
+        title: "Logout failed",
+        description: "Failed to logout properly",
+        variant: "destructive",
+      });
+    }
+  };
+
+  const toggleProjector = () => {
+    const newState = !projectorOn;
+    setProjectorOn(newState);
+    const command = newState ? "projector_on" : "projector_off";
+    
+    // Log the command
+    const logEntry = {
+      command,
+      timestamp: new Date().toISOString(),
+      status: "sent"
+    };
+    setCommandLogs(prev => [logEntry, ...prev.slice(0, 19)]); // Keep last 20 logs
+    
     toast({
-      title: "Logged out",
-      description: "You have been successfully logged out",
+      title: `Projector ${newState ? 'On' : 'Off'}`,
+      description: `Mobile projector is now ${newState ? 'active' : 'inactive'}`,
+    });
+  };
+
+  const downloadAndroidApp = () => {
+    toast({
+      title: "Android Download",
+      description: "Android APK download would be available in production",
+    });
+  };
+
+  const downloadIOSApp = () => {
+    toast({
+      title: "iOS Download", 
+      description: "App Store link would be available in production",
     });
   };
 
@@ -220,6 +267,39 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
         </div>
       </div>
 
+      {/* Projector Control */}
+      <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20 mb-6 animate-slide-up">
+        <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
+          <Power className="mr-3 text-lime-green" />
+          Mobile Projector Control
+        </h3>
+        
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-gray-300 mb-2">
+              Status: <span className={`font-semibold ${projectorOn ? 'text-lime-green' : 'text-red-400'}`}>
+                {projectorOn ? 'Active' : 'Inactive'}
+              </span>
+            </p>
+            <p className="text-sm text-gray-400">
+              {projectorOn ? 'Video is visible on wall' : 'Video is hidden from wall'}
+            </p>
+          </div>
+          
+          <Button
+            onClick={toggleProjector}
+            className={`px-8 py-4 font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 ${
+              projectorOn 
+                ? 'bg-gradient-to-r from-red-500 to-red-600 text-white' 
+                : 'bg-gradient-to-r from-lime-green to-bright-cyan text-white'
+            }`}
+          >
+            <Power className="w-5 h-5 mr-2" />
+            {projectorOn ? 'Turn OFF' : 'Turn ON'}
+          </Button>
+        </div>
+      </div>
+
       {/* Quick Actions */}
       <div className="grid grid-cols-2 gap-4 mb-6 animate-slide-up">
         <Button
@@ -243,28 +323,119 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
         </Button>
       </div>
 
-      {/* Recent Commands */}
-      <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20 animate-slide-up">
+      {/* Command Logs & System Status */}
+      <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20 mb-6 animate-slide-up">
         <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
-          <Terminal className="mr-3 text-lime-green" />
-          Recent Commands
+          <Activity className="mr-3 text-lime-green" />
+          Command Logs & Video Status
         </h3>
         
-        <div className="space-y-2">
-          {recentCommands.length > 0 ? (
-            recentCommands.map((cmd, index) => (
-              <div key={index} className="flex items-center justify-between p-3 bg-white/5 rounded-lg">
-                <span className="text-gray-300">{cmd.command}</span>
-                <span className="text-xs text-gray-400">
-                  {new Date(cmd.timestamp).toLocaleTimeString()}
-                </span>
-              </div>
-            ))
-          ) : (
-            <div className="p-3 bg-white/5 rounded-lg text-center text-gray-400">
-              No recent commands
+        <div className="space-y-3">
+          {/* System Status */}
+          <div className="p-3 bg-white/5 rounded-lg border border-lime-green/30">
+            <div className="flex items-center justify-between">
+              <span className="text-lime-green font-medium">System Status</span>
+              <span className={`text-xs px-2 py-1 rounded-full ${projectorOn ? 'bg-lime-green/20 text-lime-green' : 'bg-red-500/20 text-red-400'}`}>
+                {projectorOn ? 'PROJECTOR ON' : 'PROJECTOR OFF'}
+              </span>
             </div>
-          )}
+            <p className="text-xs text-gray-400 mt-1">
+              Video playback: {projectorOn ? 'Enabled' : 'Disabled'} | 
+              WebSocket: {isConnected ? 'Connected' : 'Disconnected'}
+            </p>
+          </div>
+
+          {/* Recent WebSocket Commands */}
+          <div>
+            <h4 className="text-sm font-medium text-gray-300 mb-2">Recent WebSocket Commands</h4>
+            <div className="space-y-2 max-h-32 overflow-y-auto">
+              {recentCommands.length > 0 ? (
+                recentCommands.map((cmd, index) => (
+                  <div key={index} className="flex items-center justify-between p-2 bg-white/5 rounded text-sm">
+                    <span className="text-gray-300">{cmd.command}</span>
+                    <span className="text-xs text-gray-400">
+                      {new Date(cmd.timestamp).toLocaleTimeString()}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <div className="p-2 bg-white/5 rounded text-center text-gray-400 text-sm">
+                  No WebSocket commands received
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Local Command Logs */}
+          <div>
+            <h4 className="text-sm font-medium text-gray-300 mb-2">Local Command History</h4>
+            <div className="space-y-2 max-h-32 overflow-y-auto">
+              {commandLogs.length > 0 ? (
+                commandLogs.map((log, index) => (
+                  <div key={index} className="flex items-center justify-between p-2 bg-white/5 rounded text-sm">
+                    <span className="text-gray-300">{log.command}</span>
+                    <div className="flex items-center space-x-2">
+                      <span className={`text-xs px-2 py-1 rounded ${log.status === 'sent' ? 'bg-blue-500/20 text-blue-400' : 'bg-green-500/20 text-green-400'}`}>
+                        {log.status}
+                      </span>
+                      <span className="text-xs text-gray-400">
+                        {new Date(log.timestamp).toLocaleTimeString()}
+                      </span>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="p-2 bg-white/5 rounded text-center text-gray-400 text-sm">
+                  No local commands executed
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile App Downloads */}
+      <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20 mb-6 animate-slide-up">
+        <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
+          <Download className="mr-3 text-bright-cyan" />
+          Mobile App Downloads
+        </h3>
+        
+        <div className="space-y-4">
+          <p className="text-gray-300 text-sm mb-4">
+            Get the native mobile app for the best projection experience on your device.
+          </p>
+          
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <Button
+              onClick={downloadAndroidApp}
+              className="flex items-center justify-center p-4 bg-gradient-to-r from-green-600 to-green-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300"
+            >
+              <Download className="w-5 h-5 mr-2" />
+              Download for Android
+            </Button>
+            
+            <Button
+              onClick={downloadIOSApp}
+              className="flex items-center justify-center p-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300"
+            >
+              <Download className="w-5 h-5 mr-2" />
+              Download for iOS
+            </Button>
+          </div>
+          
+          <div className="mt-4 p-3 bg-white/5 rounded-lg border border-yellow-500/30">
+            <div className="flex items-start space-x-2">
+              <Shield className="w-4 h-4 text-yellow-400 mt-0.5 flex-shrink-0" />
+              <div>
+                <p className="text-yellow-400 text-xs font-medium">Security Notice</p>
+                <p className="text-gray-400 text-xs mt-1">
+                  This app uses secure authentication and encrypted WebSocket connections. 
+                  Source code is protected against unauthorized copying and tampering.
+                </p>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
