@@ -165,7 +165,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         } else if (data.type === 'remote_command') {
           // Broadcast remote commands to all authenticated clients
           const command = data.command;
-          const validCommands = ['play', 'pause', 'stop', 'light_on', 'light_off'];
+          const validCommands = ['play', 'pause', 'stop', 'light_on', 'light_off', 'projector_on', 'projector_off', 'mobile_light_on', 'mobile_light_off'];
           
           if (validCommands.includes(command)) {
             clients.forEach(({ ws: clientWs }) => {

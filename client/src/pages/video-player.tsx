@@ -41,6 +41,7 @@ export default function VideoPlayer({ onNavigate, videoSource }: VideoPlayerProp
   const [projectorActive, setProjectorActive] = useState(true);
   const [videoError, setVideoError] = useState<string | null>(null);
   const [connectionError, setConnectionError] = useState<string | null>(null);
+  const [syncVideo, setSyncVideo] = useState<HTMLVideoElement | null>(null);
 
   // Handle WebSocket commands
   useEffect(() => {
@@ -71,6 +72,12 @@ export default function VideoPlayer({ onNavigate, videoSource }: VideoPlayerProp
           break;
         case 'projector_off':
           setProjectorActive(false);
+          break;
+        case 'mobile_light_on':
+          setOverlay(prev => ({ ...prev, visible: true }));
+          break;
+        case 'mobile_light_off':
+          setOverlay(prev => ({ ...prev, visible: false }));
           break;
       }
     }
@@ -125,6 +132,10 @@ export default function VideoPlayer({ onNavigate, videoSource }: VideoPlayerProp
   const handleTimeUpdate = () => {
     if (videoRef.current) {
       setCurrentTime(videoRef.current.currentTime);
+      // Sync the overlay video
+      if (syncVideo && overlay.visible) {
+        syncVideo.currentTime = videoRef.current.currentTime;
+      }
     }
   };
 
@@ -178,9 +189,10 @@ export default function VideoPlayer({ onNavigate, videoSource }: VideoPlayerProp
           </div>
         )}
 
+        {/* Base Video - Hidden when mobile light is on */}
         <video
           ref={videoRef}
-          className={`w-full h-full object-cover ${!projectorActive ? 'opacity-20' : 'opacity-100'}`}
+          className={`w-full h-full object-cover ${!projectorActive ? 'opacity-20' : overlay.visible ? 'opacity-0' : 'opacity-100'}`}
           src={videoSource}
           onTimeUpdate={handleTimeUpdate}
           onLoadedMetadata={handleLoadedMetadata}
@@ -189,17 +201,56 @@ export default function VideoPlayer({ onNavigate, videoSource }: VideoPlayerProp
           onError={handleVideoError}
         />
         
-        {/* Light Overlay */}
+        {/* Mobile Light Overlay - Shows video only in illuminated area */}
         {overlay.visible && (
-          <div
-            className="absolute bg-white/80 rounded-lg border-4 border-yellow-400 shadow-2xl animate-pulse"
-            style={{
-              top: `${overlay.y}%`,
-              left: `${overlay.x}%`,
-              width: `${overlay.width}px`,
-              height: `${overlay.height}px`,
-            }}
-          />
+          <>
+            {/* Dark overlay covering entire screen */}
+            <div className="absolute inset-0 bg-black z-30" />
+            
+            {/* Illuminated area showing HD/4K video */}
+            <div
+              className="absolute z-40 overflow-hidden rounded-lg"
+              style={{
+                left: `${overlay.x}%`,
+                top: `${overlay.y}%`,
+                width: `${overlay.width}px`,
+                height: `${overlay.height}px`,
+              }}
+            >
+              {/* Clipped video matching main video timing */}
+              <video
+                className="absolute object-cover"
+                src={videoSource}
+                style={{
+                  width: '100vw',
+                  height: '100vh',
+                  left: `-${(parseFloat(overlay.x.toString()) / 100) * window.innerWidth}px`,
+                  top: `-${(parseFloat(overlay.y.toString()) / 100) * window.innerHeight}px`,
+                }}
+                ref={(el) => {
+                  if (el && videoRef.current) {
+                    setSyncVideo(el);
+                    // Sync with main video
+                    el.currentTime = videoRef.current.currentTime;
+                    if (isPlaying && projectorActive) {
+                      el.play().catch(() => {});
+                    } else {
+                      el.pause();
+                    }
+                  }
+                }}
+                muted
+              />
+              
+              {/* Mobile light beam effect */}
+              <div className="absolute inset-0 border-4 border-yellow-400 rounded-lg shadow-2xl shadow-yellow-400/50">
+                <div className="absolute inset-0 bg-gradient-to-br from-yellow-400/30 to-white/20 rounded-sm animate-pulse" />
+              </div>
+              
+              {/* Light glow effect */}
+              <div className="absolute -inset-4 bg-gradient-radial from-yellow-300/40 via-yellow-400/20 to-transparent rounded-xl blur-md" />
+            </div>
+          </>
         )}
         
         {/* Video Controls Overlay */}

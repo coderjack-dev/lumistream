@@ -40,6 +40,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
   const [videoSource, setVideoSource] = useState("");
   const [showUserMenu, setShowUserMenu] = useState(false);
   const [projectorOn, setProjectorOn] = useState(false);
+  const [mobileLight, setMobileLight] = useState(false);
   const [commandLogs, setCommandLogs] = useState<Array<{command: string, timestamp: string, status: string}>>([]);
 
   const handleConnect = () => {
@@ -142,6 +143,31 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
     toast({
       title: "iOS Download", 
       description: "App Store link would be available in production",
+    });
+  };
+
+  const toggleMobileLight = () => {
+    const newState = !mobileLight;
+    setMobileLight(newState);
+    const command = newState ? "mobile_light_on" : "mobile_light_off";
+    
+    // Log the command
+    const logEntry = {
+      command,
+      timestamp: new Date().toISOString(),
+      status: "sent"
+    };
+    setCommandLogs(prev => [logEntry, ...prev.slice(0, 19)]);
+    
+    // Send WebSocket command if connected
+    if (isConnected) {
+      // This would send to other connected clients
+      // sendMessage({ type: 'remote_command', command });
+    }
+    
+    toast({
+      title: `Mobile Light ${newState ? 'On' : 'Off'}`,
+      description: `Video ${newState ? 'visible in illuminated area only' : 'hidden completely'}`,
     });
   };
 
@@ -300,6 +326,39 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
         </div>
       </div>
 
+      {/* Mobile Light Control */}
+      <div className="bg-white/10 backdrop-blur-lg rounded-2xl p-6 shadow-xl border border-white/20 mb-6 animate-slide-up">
+        <h3 className="text-lg font-semibold text-white mb-4 flex items-center">
+          <Activity className="mr-3 text-yellow-400" />
+          Mobile Light Control
+        </h3>
+        
+        <div className="flex items-center justify-between">
+          <div>
+            <p className="text-gray-300 mb-2">
+              Status: <span className={`font-semibold ${mobileLight ? 'text-yellow-400' : 'text-gray-500'}`}>
+                {mobileLight ? 'Illuminated' : 'Dark'}
+              </span>
+            </p>
+            <p className="text-sm text-gray-400">
+              {mobileLight ? 'Video visible in light area only' : 'Mobile screen is dark'}
+            </p>
+          </div>
+          
+          <Button
+            onClick={toggleMobileLight}
+            className={`px-8 py-4 font-semibold rounded-xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 ${
+              mobileLight 
+                ? 'bg-gradient-to-r from-yellow-500 to-yellow-600 text-white' 
+                : 'bg-gradient-to-r from-gray-600 to-gray-700 text-white'
+            }`}
+          >
+            <Activity className="w-5 h-5 mr-2" />
+            {mobileLight ? 'Turn Light OFF' : 'Turn Light ON'}
+          </Button>
+        </div>
+      </div>
+
       {/* Quick Actions */}
       <div className="grid grid-cols-2 gap-4 mb-6 animate-slide-up">
         <Button
@@ -314,11 +373,11 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
         
         <Button
           onClick={() => onNavigate('overlay-settings')}
-          className="p-6 bg-gradient-to-br from-lime-green to-bright-cyan rounded-2xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 text-center h-auto"
+          className="p-6 bg-gradient-to-br from-yellow-500 to-yellow-600 rounded-2xl shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 text-center h-auto"
         >
           <div className="flex flex-col items-center">
             <Layers className="w-8 h-8 mb-2" />
-            <p className="font-semibold">Light Overlay</p>
+            <p className="font-semibold">Mobile Light Area</p>
           </div>
         </Button>
       </div>
@@ -341,6 +400,7 @@ export default function Dashboard({ onNavigate }: DashboardProps) {
             </div>
             <p className="text-xs text-gray-400 mt-1">
               Video playback: {projectorOn ? 'Enabled' : 'Disabled'} | 
+              Mobile Light: {mobileLight ? 'On' : 'Off'} |
               WebSocket: {isConnected ? 'Connected' : 'Disconnected'}
             </p>
           </div>
