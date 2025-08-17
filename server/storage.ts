@@ -104,10 +104,10 @@ export class MemStorage implements IStorage {
     const overlaySettings: OverlaySettings = {
       id,
       userId,
-      x: settings.x,
-      y: settings.y,
-      width: settings.width,
-      height: settings.height,
+      x: settings.x || "20",
+      y: settings.y || "20", 
+      width: settings.width || "200",
+      height: settings.height || "200",
       updatedAt: new Date()
     };
     
