@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 
 interface VideoPlayerProps {
-  onNavigate: (screen: string) => void;
+  onNavigate: (screen: 'splash' | 'auth' | 'dashboard' | 'video-player' | 'overlay-settings' | 'tutorial' | 'end') => void;
   videoSource?: string;
 }
 

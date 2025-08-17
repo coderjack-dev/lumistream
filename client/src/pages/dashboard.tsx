@@ -18,7 +18,7 @@ import {
 } from "lucide-react";
 
 interface DashboardProps {
-  onNavigate: (screen: string, data?: any) => void;
+  onNavigate: (screen: 'splash' | 'auth' | 'dashboard' | 'video-player' | 'overlay-settings' | 'tutorial' | 'end', data?: any) => void;
 }
 
 export default function Dashboard({ onNavigate }: DashboardProps) {

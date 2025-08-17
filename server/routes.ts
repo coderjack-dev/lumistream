@@ -186,7 +186,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     ws.on('close', () => {
       // Remove client from clients map
-      for (const [clientId, client] of clients.entries()) {
+      for (const [clientId, client] of Array.from(clients.entries())) {
         if (client.ws === ws) {
           clients.delete(clientId);
           break;

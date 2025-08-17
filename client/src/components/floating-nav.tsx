@@ -1,7 +1,7 @@
 import { Home, HelpCircle, Power } from "lucide-react";
 
 interface FloatingNavProps {
-  onNavigate: (screen: string) => void;
+  onNavigate: (screen: 'splash' | 'auth' | 'dashboard' | 'video-player' | 'overlay-settings' | 'tutorial' | 'end') => void;
   visible: boolean;
 }
 
